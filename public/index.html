@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AvaFi — Avalanche DeFi Hub</title>
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700;900&display=swap" rel="stylesheet">
+<!-- Ethers.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.1/ethers.umd.min.js"></script>
+<!-- Link to styles -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="8" fill="#E84142"/>
+      <path d="M10 23L16 10L22 23" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M12 19H20" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    AvaFi
+  </div>
+  <div class="right">
+    <span class="badge">C-Chain</span>
+    <span id="walletSection">
+      <button class="btn btn-outline" id="navConnectBtn" onclick="openWalletModal()">Connect Wallet</button>
+    </span>
+  </div>
+</nav>
+
+<!-- WALLET CONNECTION MODAL -->
+<div class="modal-overlay" id="walletModal" onclick="closeIfBg(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeWalletModal()">×</button>
+    <h2>Connect a wallet</h2>
+    <p>Choose your preferred wallet to connect to AvaFi on Avalanche C-Chain.</p>
+    <div class="wallet-option" onclick="connectWallet('MetaMask')">
+      <div class="wallet-option-icon" style="background:#fff1e0">🦊</div>
+      <div class="wallet-option-info">
+        <div class="wallet-option-name">MetaMask</div>
+        <div class="wallet-option-desc">Connect using browser extension</div>
+      </div>
+    </div>
+    <div class="wallet-option" onclick="connectWallet('Core Wallet')">
+      <div class="wallet-option-icon" style="background:#ffe5e5">🔴</div>
+      <div class="wallet-option-info">
+        <div class="wallet-option-name">Core Wallet</div>
+        <div class="wallet-option-desc">Avalanche's native Web3 wallet</div>
+      </div>
+    </div>
+    <div class="wallet-option" onclick="connectWallet('Simulated Wallet')">
+      <div class="wallet-option-icon" style="background:#e5eeff">💻</div>
+      <div class="wallet-option-info">
+        <div class="wallet-option-name">Simulated Wallet</div>
+        <div class="wallet-option-desc">Create a demo testnet address</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOKEN PICKER MODAL -->
+<div class="modal-overlay" id="tokenModal" onclick="closeIfBgToken(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeTokenModal()">×</button>
+    <h2>Select a token</h2>
+    <input type="text" class="token-search" placeholder="Search name or symbol..." id="tokenSearchInput" oninput="filterTokens()">
+    <div class="token-list" id="tokenListContainer">
+      <!-- Generated Dynamically -->
+    </div>
+  </div>
+</div>
+
+<!-- BRIDGE TRACKING MODAL -->
+<div class="modal-overlay" id="bridgeTrackerModal">
+  <div class="modal">
+    <h2 style="display:flex;align-items:center;gap:10px">🌉 Bridging Transaction</h2>
+    <p>Your cross-chain transfer has been submitted to the relayers. Waiting for blockchain confirmations...</p>
+    <div style="font-size:14px;color:#fff;margin:8px 0" id="bridgeDetails">0.0 AVAX from Avalanche → Ethereum</div>
+    <div class="bridge-progress-bar">
+      <div class="bridge-progress-fill" id="bridgeProgressFill"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--avax-muted)">
+      <span id="bridgeConfirmations">0 / 15 confirmations</span>
+      <span id="bridgeStatus">Pending</span>
+    </div>
+    <button class="btn btn-outline" style="width:100%;margin-top:20px" onclick="closeBridgeTrackerModal()" id="bridgeCloseBtn" disabled>Waiting...</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Connected!</span>
+</div>
+
+<!-- MAIN CONTENT -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-eyebrow">
+      <div class="pulse"></div>
+      Live on Avalanche Mainnet
+    </div>
+    <h1>DeFi at the<br/><span>Speed of Snow</span></h1>
+    <p>Swap, stake, and earn on Avalanche's fastest DeFi hub. Sub-second finality. Near-zero fees.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" onclick="openWalletModal()">Launch App →</button>
+      <button class="btn btn-outline" onclick="window.scrollTo({top: 800, behavior: 'smooth'})">Explore Statistics</button>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Total Value Locked</div>
+      <div class="stat-value" id="tvlVal">$842.3M</div>
+      <div class="stat-change up" id="tvlChange">▲ 3.4% today</div>
+      <div class="mini-chart" id="chart1"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">AVAX Price</div>
+      <div class="stat-value" id="avaxPrice">$28.47</div>
+      <div class="stat-change up" id="avaxChange">▲ 2.1%</div>
+      <div class="mini-chart" id="chart2"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">24h Volume</div>
+      <div class="stat-value" id="volumeVal">$214.1M</div>
+      <div class="stat-change down" id="volumeChange">▼ 1.2% today</div>
+      <div class="mini-chart" id="chart3"></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Transactions/sec</div>
+      <div class="stat-value" id="tpsVal">4,500</div>
+      <div class="stat-change up" id="tpsPeak">▲ Peak 6,500 TPS</div>
+      <div class="mini-chart" id="chart4"></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('swap', this)">⇄ Swap</button>
+    <button class="tab" onclick="switchTab('stake', this)">⬡ Stake</button>
+    <button class="tab" onclick="switchTab('pools', this)">≋ Pools</button>
+    <button class="tab" onclick="switchTab('bridge', this)">⇌ Bridge</button>
+  </div>
+
+  <!-- SWAP PANEL -->
+  <div id="panel-swap" class="panel active">
+    <div class="swap-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <span style="font-weight:700;font-size:16px">Swap Tokens</span>
+        <span style="font-size:12px;color:var(--avax-muted)">Slippage: 0.5%</span>
+      </div>
+
+      <!-- PAY -->
+      <div class="swap-field">
+        <div class="swap-label">You pay</div>
+        <div class="swap-row">
+          <input class="swap-input" id="fromAmt" type="number" placeholder="0.0" oninput="fetchQuote()" />
+          <button class="token-select" onclick="openTokenPicker('from')">
+            <div class="token-icon" id="fromTokenIcon" style="background:#e84142;color:#fff">A</div>
+            <span id="fromTokenText">AVAX</span> ▾
+          </button>
+        </div>
+        <div style="font-size:12px;color:var(--avax-muted);margin-top:8px" id="fromBalance">Balance: 0.00 AVAX</div>
+      </div>
+
+      <!-- FLIP -->
+      <div class="flip-btn" onclick="flipTokens()">⇅</div>
+
+      <!-- RECEIVE -->
+      <div class="swap-field">
+        <div class="swap-label">You receive</div>
+        <div class="swap-row">
+          <input class="swap-input" id="toAmt" type="number" placeholder="0.0" readonly style="opacity:0.8" />
+          <button class="token-select" onclick="openTokenPicker('to')">
+            <div class="token-icon" id="toTokenIcon" style="background:#627eea;color:#fff">E</div>
+            <span id="toTokenText">ETH.e</span> ▾
+          </button>
+        </div>
+        <div style="font-size:12px;color:var(--avax-muted);margin-top:8px" id="toBalance">Balance: 0.00 ETH.e</div>
+      </div>
+
+      <!-- SWAP METRICS INFO -->
+      <div class="swap-info">
+        <div class="swap-info-row"><span>Exchange Rate</span><span id="infoRate">0.00</span></div>
+        <div class="swap-info-row"><span>Price impact</span><span id="infoPriceImpact" style="color:var(--avax-green)">0.00%</span></div>
+        <div class="swap-info-row"><span>Network fee</span><span id="infoFee">$0.00</span></div>
+        <div class="swap-info-row"><span>Route</span><span id="infoRoute">AVAX → ETH.e</span></div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;padding:14px;font-size:16px" onclick="doSwap()">
+        Swap Now
+      </button>
+    </div>
+  </div>
+
+  <!-- STAKE PANEL -->
+  <div id="panel-stake" class="panel">
+    <div style="margin-bottom:24px">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:6px;font-family:'Outfit'">Stake AVAX — Earn Yield</h2>
+      <p style="color:var(--avax-muted);font-size:14px">Delegate to validators and secure the Avalanche Primary Network with zero friction.</p>
+    </div>
+    <div class="stake-grid">
+      <!-- LIQUID STAKING -->
+      <div class="stake-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <h3>Liquid Staking</h3>
+            <p style="font-size:12px;color:var(--avax-muted);margin-top:4px">Receive sAVAX — stays fully liquid</p>
+          </div>
+          <span class="apy-pill">Flexible</span>
+        </div>
+        <div class="stake-apy">8.2% APY</div>
+        <div style="font-size:12px;color:var(--avax-muted)">Updated every epoch</div>
+        <div class="stake-input-row">
+          <input class="stake-input" type="number" placeholder="Amount AVAX" id="lsAmt" />
+          <button class="btn btn-primary btn-sm" onclick="doStake('liquid')">Stake</button>
+        </div>
+        <div style="font-size:12px;color:var(--avax-muted)">Min: 0.1 AVAX · Instantly tradeable</div>
+      </div>
+
+      <!-- NATIVE STAKING -->
+      <div class="stake-card" style="border-color:rgba(232,65,66,0.3)">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <h3>Native Staking</h3>
+            <p style="font-size:12px;color:var(--avax-muted);margin-top:4px">Delegate directly to verified nodes</p>
+          </div>
+          <span class="apy-pill" style="color:var(--avax-blue);background:rgba(59,130,246,0.1);border-color:rgba(59,130,246,0.2)">2 week lock</span>
+        </div>
+        <div class="stake-apy" style="color:var(--avax-blue);text-shadow: 0 0 10px rgba(59,130,246,0.1)">9.8% APY</div>
+        <div style="font-size:12px;color:var(--avax-muted)">Direct blockchain distribution</div>
+        <div class="stake-input-row">
+          <input class="stake-input" type="number" placeholder="Amount AVAX" id="nsAmt" />
+          <button class="btn btn-primary btn-sm" style="background:var(--avax-blue);box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25)" onclick="doStake('native')">Delegate</button>
+        </div>
+        <div style="font-size:12px;color:var(--avax-muted)">Min: 25 AVAX · 14-day lock-in</div>
+      </div>
+
+      <!-- STAKING STATE DETAILS -->
+      <div class="stake-card" style="grid-column: 1/-1">
+        <h3 style="margin-bottom:16px">Your Staking Account Balance</h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+          <div style="background:#171719;border-radius:12px;padding:20px;border:1px solid var(--avax-border)">
+            <div style="font-size:11px;color:var(--avax-muted);margin-bottom:6px;font-weight:600">STAKED AMOUNT</div>
+            <div style="font-size:24px;font-weight:700;font-family:'Outfit'" id="stakedAmt">0.00 AVAX</div>
+          </div>
+          <div style="background:#171719;border-radius:12px;padding:20px;border:1px solid var(--avax-border)">
+            <div style="font-size:11px;color:var(--avax-muted);margin-bottom:6px;font-weight:600">ACCURED REWARDS</div>
+            <div style="font-size:24px;font-weight:700;color:var(--avax-green);font-family:'Outfit';display:flex;align-items:center;justify-content:space-between">
+              <span id="rewardsAmt">0.0000 AVAX</span>
+              <button class="btn btn-outline btn-sm" style="padding:4px 8px;font-size:11px" onclick="claimRewards()">Claim</button>
+            </div>
+          </div>
+          <div style="background:#171719;border-radius:12px;padding:20px;border:1px solid var(--avax-border)">
+            <div style="font-size:11px;color:var(--avax-muted);margin-bottom:6px;font-weight:600">NEXT HARVEST EPOCH</div>
+            <div style="font-size:24px;font-weight:700;font-family:'Outfit'" id="epochTimer">14h 22m</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POOLS PANEL -->
+  <div id="panel-pools" class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="font-size:20px;font-weight:700;font-family:'Outfit'">Liquidity Pools</h2>
+      <button class="btn btn-primary btn-sm" onclick="showToast('Add liquidity flow coming soon','💧')">+ Add Liquidity</button>
+    </div>
+    <div class="pool-table" id="poolTableBody">
+      <!-- Generated Dynamically by Backend API -->
+    </div>
+  </div>
+
+  <!-- BRIDGE PANEL -->
+  <div id="panel-bridge" class="panel">
+    <div style="max-width:490px;margin:0 auto">
+      <div style="margin-bottom:24px">
+        <h2 style="font-size:20px;font-weight:700;margin-bottom:6px;font-family:'Outfit'">Cross-Chain Bridge</h2>
+        <p style="color:var(--avax-muted);font-size:14px">Safely transfer gas and assets between C-Chain and external EVM networks.</p>
+      </div>
+
+      <div class="swap-box">
+        <div style="margin-bottom:20px">
+          <div class="swap-label" style="margin-bottom:8px">From network</div>
+          <select id="bridgeFromNet" style="width:100%;background:#171719;border:1px solid var(--avax-border);border-radius:var(--radius);padding:14px 16px;color:var(--avax-text);font-size:14px;font-family:inherit;outline:none" onchange="updateBridgeTokens()">
+            <option value="Avalanche C-Chain">🔴 Avalanche C-Chain</option>
+            <option value="Ethereum Mainnet">⟠ Ethereum Mainnet</option>
+            <option value="BNB Smart Chain">🟡 BNB Smart Chain</option>
+            <option value="Polygon">🟣 Polygon</option>
+          </select>
+        </div>
+        <div style="text-align:center;font-size:22px;margin:-6px 0;color:var(--avax-muted)">⇅</div>
+        <div style="margin:12px 0 20px">
+          <div class="swap-label" style="margin-bottom:8px">To network</div>
+          <select id="bridgeToNet" style="width:100%;background:#171719;border:1px solid var(--avax-border);border-radius:var(--radius);padding:14px 16px;color:var(--avax-text);font-size:14px;font-family:inherit;outline:none">
+            <option value="Ethereum Mainnet">⟠ Ethereum Mainnet</option>
+            <option value="Avalanche C-Chain">🔴 Avalanche C-Chain</option>
+            <option value="BNB Smart Chain">🟡 BNB Smart Chain</option>
+            <option value="Polygon">🟣 Polygon</option>
+          </select>
+        </div>
+        <div class="swap-field" style="margin-bottom:20px">
+          <div class="swap-label">Amount</div>
+          <div class="swap-row">
+            <input class="swap-input" type="number" placeholder="0.0" id="bridgeAmt" />
+            <button class="token-select" onclick="showToast('Token locked to source base assets','ℹ️')">
+              <div class="token-icon" id="bridgeTokenIcon" style="background:#e84142;color:#fff">A</div>
+              <span id="bridgeTokenSymbol">AVAX</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="swap-info" style="margin-bottom:16px">
+          <div class="swap-info-row"><span>Bridge fee</span><span>0.05%</span></div>
+          <div class="swap-info-row"><span>Estimated duration</span><span>~20 seconds (Speedy Relay)</span></div>
+          <div class="swap-info-row"><span>Minimum bridge amount</span><span>0.1 AVAX / USDC</span></div>
+        </div>
+
+        <button class="btn btn-primary" style="width:100%;padding:14px;font-size:16px" onclick="doBridge()">
+          Bridge Assets Now →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSACTION HISTORY (Syncs with Express Backend) -->
+  <div class="history-container">
+    <h3>📝 Recent Platform Transactions</h3>
+    <div id="txHistoryContainer">
+      <div style="color:var(--avax-muted);font-size:14px;text-align:center;padding:20px 0">Connect your wallet to load transaction logs from the ledger.</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Load script at the end -->
+<script src="app.js"></script>
+
+</body>
+</html>
